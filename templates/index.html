@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Checklist</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            max-width: 560px;
+            margin: 40px auto;
+            padding: 0 16px;
+            color: #222;
+        }
+        h1 { margin-bottom: 24px; }
+        form.add-form { display: flex; gap: 8px; margin-bottom: 24px; }
+        form.add-form input[type="text"] {
+            flex: 1; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px;
+            font-size: 15px;
+        }
+        form.add-form button {
+            padding: 10px 16px; border: none; border-radius: 6px;
+            background: #2563eb; color: white; font-size: 15px; cursor: pointer;
+        }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 0; border-bottom: 1px solid #eee;
+        }
+        li .name { flex: 1; }
+        li.done .name { text-decoration: line-through; color: #888; }
+        .inline { display: inline; }
+        .remove-btn {
+            background: transparent; border: none; color: #b91c1c;
+            cursor: pointer; font-size: 14px;
+        }
+        .empty { color: #888; font-style: italic; }
+    </style>
+</head>
+<body>
+    <h1>My Checklist</h1>
+
+    <form class="add-form" action="{{ url_for('add') }}" method="post">
+        <input type="text" name="name" placeholder="Add a new item..." autofocus required>
+        <button type="submit">Add</button>
+    </form>
+
+    {% if items %}
+    <ul>
+        {% for item in items %}
+        <li class="{{ 'done' if item.done else '' }}">
+            <form class="inline" action="{{ url_for('toggle', item_id=item.id) }}" method="post">
+                <input type="checkbox" onchange="this.form.submit()" {% if item.done %}checked{% endif %}>
+            </form>
+            <span class="name">{{ item.name }}</span>
+            <form class="inline" action="{{ url_for('remove', item_id=item.id) }}" method="post">
+                <button type="submit" class="remove-btn">Remove</button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No items yet. Add one above.</p>
+    {% endif %}
+</body>
+</html>
